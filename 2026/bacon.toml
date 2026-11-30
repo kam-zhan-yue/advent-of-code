@@ -1,0 +1,12 @@
+default_job = "run"
+
+[jobs.test]
+command = ["uv", "run", "pytest"]
+need_stdout = true
+analyzer = "python_pytest"
+watch = ["."]
+
+[jobs.run]
+command = ["uv", "run", "main.py", "run"]
+need_stdout = true
+watch = ["."]

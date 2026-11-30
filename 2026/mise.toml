@@ -1,0 +1,11 @@
+[tasks.start]
+run = "uv run main.py run"
+
+[tasks.create]
+run = "uv run main.py create"
+
+[tasks.test]
+usage = '''
+arg "<day>" help="Advent of Code day number"
+'''
+run = "uv run pytest tests/test_day_$(printf '%02d' \"$usage_day\").py"
