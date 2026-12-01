@@ -22,7 +22,7 @@ def create_day(day: int) -> bool:
         print(f"{input_file} exists, not creating")
     else:
         print(f"Fetching input...")
-        input_str = get_input(day, 2025)
+        input_str = get_input(day, 2026)
         if input_str:
             input_file.write_text(input_str, encoding="utf-8")
             print(f"Created {input_file}")
