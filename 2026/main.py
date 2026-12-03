@@ -58,12 +58,13 @@ def run_day(day: int) -> bool:
         print(f"inputs/day_{day:02} is empty")
         return False
 
-    try:
-       result = module.solve(input_text)
-    except Exception as e:
-        print(f"Error running day {day}: {e}")
-        return False
+    # try:
+    #     result = module.solve(input_text)
+    # except Exception as e:
+    #     print(f"Error running day {day}: {e}")
+    #     return False
 
+    result = module.solve(input_text)
     if not isinstance(result, Solution):
         print(f"{module_name}.solve() must return Solution")
         return False
