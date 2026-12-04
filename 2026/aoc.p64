@@ -7,14 +7,16 @@ version 2
 :: src/
 :: src/days/
 :: src/days/day_01/
+:: src/days/day_02/
 :: main.lua
---[[pod_format="raw",created="2026-12-01 12:36:39",modified="2026-12-01 15:15:03",revision=35]]
+--[[pod_format="raw",created="2026-12-01 12:36:39",modified="2026-12-04 01:56:38",revision=42]]
 include "src/draw.lua"
 include "src/select.lua"
 include "src/input.lua"
 include "src/utils.lua"
 include "src/day.lua"
 include "src/days/day_01/day_01.lua"
+include "src/days/day_02/day_02.lua"
 
 function _init()
 	WIDTH = 480
@@ -22,10 +24,13 @@ function _init()
 	state = "select"
 	day = 1
 	gui = create_gui()
-	DEBUG=""
+	DEBUG=false
+	DEBUG_DAY=2
+	CONSOLE=""
 	
-	if debug_day() then
-		go_to_day()
+	if DEBUG then
+		day = DEBUG_DAY
+		use_test_input()
 	else
 		go_to_select()
 	end
@@ -67,7 +72,9 @@ function _update()
 	gui:update_all()
 end
 :: src/day.lua
---[[pod_format="raw",created="2026-12-01 13:52:08",modified="2026-12-01 15:43:41",revision=28]]
+--[[pod_format="raw",created="2026-12-01 13:52:08",modified="2026-12-04 01:57:57",revision=35]]
+Days = {}
+
 function debug_day()
 	return false
 end
@@ -84,6 +91,7 @@ function init_day_screen()
 	if day == 1 then
 		init_day_one()
 	elseif day == 2 then
+		init_day_two()
 	elseif day == 3 then
 	elseif day == 4 then
 	elseif day == 5 then
@@ -97,7 +105,7 @@ function init_day_screen()
 	end
 	
 	gui:attach_button{
-	  x = WIDTH/2-50, y = HEIGHT-30-7.5,
+	  x = WIDTH/2-50, y = HEIGHT-10-7.5,
 	  width = 100, height = 15,
 	  border = 0x0605,
 	  label = "Back",
@@ -107,10 +115,36 @@ function init_day_screen()
 	}
 end
 
+local function draw_console()
+	if CONSOLE then
+		print(CONSOLE, 20, HEIGHT-20, 0)
+	end
+end
+
 function draw_day_screen()
 	if day == 1 then
 		draw_day_one()
 	elseif day == 2 then
+		draw_day_two()
+	elseif day == 3 then
+	elseif day == 4 then
+	elseif day == 5 then
+	elseif day == 6 then
+	elseif day == 7 then
+	elseif day == 8 then
+	elseif day == 9 then
+	elseif day == 10 then
+	elseif day == 11 then
+	elseif day == 12 then
+	end
+	draw_console()
+end
+
+function update_day_screen()
+	if day == 1 then
+		update_day_one()
+	elseif day == 2 then
+		update_day_two()
 	elseif day == 3 then
 	elseif day == 4 then
 	elseif day == 5 then
@@ -124,24 +158,17 @@ function draw_day_screen()
 	end
 end
 
-function update_day_screen()
+function get_day_test_input()
 	if day == 1 then
-		update_day_one()
+		return get_day_one_test_input()
 	elseif day == 2 then
-	elseif day == 3 then
-	elseif day == 4 then
-	elseif day == 5 then
-	elseif day == 6 then
-	elseif day == 7 then
-	elseif day == 8 then
-	elseif day == 9 then
-	elseif day == 10 then
-	elseif day == 11 then
-	elseif day == 12 then
+		return get_day_two_test_input()
 	end
+	return "no test input found for day "..day
 end
+
 :: src/days/day_01/day_01.lua
---[[pod_format="raw",created="2026-12-01 13:57:34",modified="2026-12-01 15:39:52",revision=125]]
+--[[pod_format="raw",created="2026-12-01 13:57:34",modified="2026-12-03 11:56:54",revision=127]]
 local day_state = "read_input"
 local data = {}
 local current = 1
@@ -274,6 +301,307 @@ function update_day_one()
 	elseif day_state == "show_result" then
 	end
 end
+
+function get_day_one_test_input()
+	return [[
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76]]
+end
+:: src/days/day_02/day_02.lua
+--[[pod_format="raw",created="2026-12-03 11:45:49",modified="2026-12-04 02:32:04",revision=234]]
+local player_sprite = 2
+local flower_sprite = 1
+local player_y = 0
+local tick = 0
+local anim_speed = 4
+local flower_gap = 32
+local index = 1
+local global_x = 0
+local distance = 0
+local step = 8
+local moving = false
+local state = "part_one"
+local part_one_res = 0
+local part_two_res = 0
+local day_two_input = ""
+local start_speed = 2
+
+local waypoints = {
+    r=0,
+    o=1,
+    y=2,
+    g=3,
+    b=4,
+    v=5
+}
+
+local distances = {}
+
+
+local function solve(input_str)
+	input_str = input_str:gsub("\r?\n", "")
+	local dist = 0
+	local x = "r"
+	local result = {}
+	for c in all(input_str) do
+		if c == x then
+			dist += 6
+		else
+			local target = waypoints[c]
+			local curr = waypoints[x]
+			if target > curr then
+				dist += target - curr
+			else
+				dist += 6 - curr + target
+			end
+			x = c
+		end
+		add(result, dist)
+	end
+	return result
+end
+
+local function shuffle(input_str)
+	local s = {}
+	for c in all(input_str) do
+		if s[c] == nil then
+			s[c] = 1
+		else
+			s[c] += 1
+		end
+	end
+	local order = {"r", "v", "b", "g", "y", "o"}
+	local shuffled = ""
+	for c in all(order) do
+		if s[c] != nil then
+			shuffled = shuffled..string.rep(c, s[c])
+		end
+	end
+	return shuffled
+end
+
+local function start_part_two()
+	state = "part_two"
+	shuffled = shuffle(input)
+	day_two_input = shuffled
+	distances = solve(shuffled)
+	step = start_speed
+	index = 0
+	global_x = 0
+	moving = true
+end
+
+local function start_part_one()
+	state = "part_one"
+	distances = solve(input)
+	step = start_speed
+	day_two_input = input
+	index = 0
+	global_x = 0
+	moving = true
+end
+
+function init_day_two()
+	start_part_one()
+	part_one_res = 0
+	part_two_res = 0
+	step = start_speed
+	player_y = HEIGHT - 49
+end
+
+local function can_anim()
+	return tick % anim_speed == 0
+end
+
+local function draw_player(x, y, moving)
+	if not can_anim() then
+		spr(player_sprite, x, y)
+		return
+	end
+	local target_y = y
+	if moving then
+		if player_sprite == 2 then
+			player_sprite = 3
+			target_y += 1
+		else
+			player_sprite = 2
+			target_y -= 1
+		end
+	else
+		player_sprite = 1
+	end
+	spr(player_sprite, x, target_y)
+end
+
+local function get_flower_num()
+	return distances[#distances] + 15
+end
+
+local function draw_ground(x)
+	-- sort this out later
+	local flowers = get_flower_num() * 4
+	local ground_tiles = flowers * 4
+	for i=1, ground_tiles do
+		local pos_x = x + (i-1) * 16 
+		spr(16, pos_x, HEIGHT-32)
+		spr(17, pos_x, HEIGHT-16)
+	end
+end
+
+local function draw_flower(x, y, c, sprite)
+	spr(4 + (c-1) * 2 + (flower_sprite-1), x, y)
+end
+
+local function draw_flowers(x)
+	if can_anim() then
+		if flower_sprite == 1 then
+			flower_sprite = 2
+		elseif flower_sprite == 2 then
+			flower_sprite = 1
+		end
+	end
+	local y = HEIGHT-49
+	-- sort this out later
+	local flowers = get_flower_num()
+	for i=1,get_flower_num() + 1,6 do
+		for j=1,6 do
+			local pos_x = x + (i+j-1) * flower_gap
+			draw_flower(pos_x, y, j, flower_sprite)
+		end
+	end
+end
+
+local function draw_letter(letter, x, y)
+	local c = 0
+	if letter == "r" then
+		c = 8
+	elseif letter == "o" then
+		c = 9
+	elseif letter == "y" then
+		c = 10
+	elseif letter == "g" then
+		c = 11
+	elseif letter == "b" then
+		c = 28
+	elseif letter == "v" then
+		c = 29
+	end
+	print(letter, x, y, c)
+end
+
+local function draw_input(target)
+	local x = WIDTH/2 - (target-1) * 8
+	local y = HEIGHT/2
+	local gap = 50
+	local n = 0
+	for i, letter in ipairs(day_two_input) do
+		if i < target then
+			draw_letter(letter, x + n * 8 - gap, y)
+		elseif i > target then
+			draw_letter(letter, x + n * 8 + gap, y)
+		else
+			draw_letter(letter, WIDTH/2, y)
+		end
+		n += 1
+	end
+end
+
+local function draw_title()
+	if part_one_res == 0 then
+		print("Part One: ???", 20, 20, 0)
+	elseif part_two_res == 0 then
+		print("Part One: "..part_one_res, 20, 20, 0)
+		print("Part Two: ???", 20, 30, 0)
+	else
+		print("Part One: "..part_one_res, 20, 20, 0)
+		print("Part Two: "..part_two_res, 20, 30, 0)
+	end
+	draw_center("Distance: "..distance, WIDTH/2, 20, 0)
+end
+
+local function get_distance()
+	return math.floor((global_x + 4)  / flower_gap)
+end
+
+local function get_distance_x(distance)
+	return math.floor(distance * flower_gap - 4)
+end
+
+local function draw_controls()
+	draw_center("Hold UP to go faster!", WIDTH/2, HEIGHT-70, 0)
+	draw_center("Hold DOWN to go slower!", WIDTH/2, HEIGHT-60, 0)
+end
+
+function draw_day_two()
+	cls(12)
+	tick += 1
+	draw_flowers(24 - global_x)
+	draw_player(50, player_y, moving)
+	draw_ground(0 - global_x)
+	draw_input(index)
+	draw_controls()
+	draw_title()
+	
+	if index >= #distances then
+		global_x = get_distance_x(distances[#distances])
+		if state == "part_one" then
+			state = "part_two"
+			part_one_res = distances[#distances]
+			start_part_two()
+		elseif state == "part_two" then
+			state = "finished"
+			moving = false
+			part_two_res = distances[#distances]
+		end
+	elseif moving then
+		global_x += step
+		local dist = get_distance()
+		for i, solved in ipairs(distances) do
+			if dist < solved then
+				break
+			else
+				index = i
+			end
+		end
+	end
+end
+
+function update_day_two()
+	if btn(2) then
+		step += 2
+	end
+
+	if btn(3) then
+		step -= 2
+		if step <= 0 then
+			step = 2
+		end
+	end
+	distance = get_distance()
+end
+
+function get_day_two_test_input()
+ return "roygbv"
+end
 :: src/draw.lua
 --[[pod_format="raw",created="2026-12-01 12:45:29",modified="2026-12-01 13:44:18",revision=49]]
 function draw_box(x, y, i)
@@ -295,13 +623,24 @@ function draw_center(text, x, y, c)
 	print(text, x - text_width/2, y-3, c)
 end
 :: src/input.lua
---[[pod_format="raw",created="2026-12-01 13:31:12",modified="2026-12-01 15:54:42",revision=34]]
+--[[pod_format="raw",created="2026-12-01 13:31:12",modified="2026-12-03 11:54:21",revision=39]]
 function init_input_screen()
 	gui = create_gui()
 	input = ""
 	input_message = "Drag and drop your input file!"
 	input_message_color = 7
 	on_event("drop_items", on_dropped_item)
+	
+	
+	gui:attach_button{
+	  x = WIDTH/2-50, y = HEIGHT-30-7.5,
+	  width = 100, height = 15,
+	  border = 0x0605,
+	  label = "Use Test Input",
+	  tap = function(self)
+	  	use_test_input()
+	  end
+	}
 end
 
 function on_dropped_item(msg)
@@ -325,6 +664,11 @@ end
 
 function draw_input_screen()
 	draw_center(input_message, WIDTH/2, HEIGHT/2, input_message_color)
+end
+
+function use_test_input()
+	input = get_day_test_input()
+	go_to_day()
 end
 :: src/select.lua
 --[[pod_format="raw",created="2026-12-01 13:14:42",modified="2026-12-01 13:44:09",revision=48]]
@@ -371,7 +715,7 @@ function draw_select_screen()
 	draw_center("by Alex Kam", WIDTH/2, 80)
 end
 :: src/utils.lua
---[[pod_format="raw",created="2026-12-01 15:14:19",modified="2026-12-01 15:14:19",revision=0]]
+--[[pod_format="raw",created="2026-12-01 15:14:19",modified="2026-12-03 12:20:59",revision=1]]
 local function default_comp(a, b)
     return a < b
 end
@@ -414,7 +758,7 @@ function quicksort(arr, comp)
 end
 
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-02 14:47:14",runtime=27,workspaces={{location="main.lua#4",workspace_index=1},{location="src/day.lua#4",workspace_index=1},{location="src/days/day_01/day_01.lua#100",workspace_index=1},{location="src/draw.lua",workspace_index=1},{location="src/utils.lua#41",workspace_index=1},{location="src/select.lua",workspace_index=1},{location="src/input.lua#10",workspace_index=1},{location="gfx/0.gfx#18",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:05",runtime=27,workspaces={{location="main.lua#15",workspace_index=1},{location="src/select.lua",workspace_index=1},{location="src/input.lua#44",workspace_index=1},{location="src/day.lua#64",workspace_index=1},{location="src/days/day_02/day_02.lua#231",workspace_index=1},{location="src/days/day_01/day_01.lua#157",workspace_index=1},{location="src/draw.lua",workspace_index=1},{location="src/utils.lua#31",workspace_index=1},{location="gfx/0.gfx#13",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: game.html
 b64$77u-PGh0bWw_PGhlYWQ_Cjx0aXRsZT5QaWNvdHJvbiBDYXJ0cmlkZ2U8L3RpdGxlPgo8bWV0
 YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCB1c2VyLXNjYWxh
@@ -37368,30 +37712,34 @@ bXBzIG92ZXIgdGhlIGxhenkgZG9nCgk8L2Rpdj4KCTx0ZXh0YXJlYSBzdHlsZT0iZGlzcGxheTp0
 YWJsZTsgd2lkdGg6NDAwcHg7IGhlaWdodDoyMDBweDsgYm90dG9tOjBweDsgbWFyZ2luOmF1dG87
 IG1hcmdpbi10b3A6MTAwcHgiPjwvdGV4dGFyZWE_CjwvZGl2PgotLT4KCjwvYm9keT48L2h0bWw_
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
-Mi0wMiAxNDo0NzoxNCIscmV2aXNpb249OV1dbHo0AGECAABxNAAA8yF7WzBdPXtibXA9cHh1AEMg
-EBAE8FYHEAfAF9AXwAcQB-BWLGZsYWdzPTAscGFuX3gIANt5PTAsem9vbT0xM30sPwD8BAQfG-AA
-DvAADqAWd1AWFwAXABcHAIZ3UBZ3gAYnsAMAIBAHBAAfUG0AVx_AawBVH_DWACD-FEQYIBhwDxgo
-ADhgDnhwDliQDjiwDhjQA_AD4APQI6AjACNAVAAeH1RUAAZ-wEOAIyAjMKYAH-8GGSAZcA8ZKQA5
-YA55cA5ZkA45sA4ZpgAsD1QAAg_mACr-BRogGnAJKgA6YAl6cAlakAk6sAkapQAsD1MAAQ_kACr-
-BhsgG3APGysAO2AOe3AOW5AOO7AOG6UALA9UAAIPpgAq-wYfHCAecAwuAD5gDH5wDF6QDD6wDB6m
-ACwPVAACD6YAK2AdIB5wDxJTAK8NfnANXpANPrANpwAuD1UAAQ_oACn-Iw8bC24Lbgs_Gw4LHhtO
-G54L7gv0AR8UNB10DfQJDeQNZB2UDeQNdA3kHXQN5A30CC0UYgAa9xwgIATwwSbwDAYnBvAGFhAG
-RwbwBAYXBgAGVwbwAwYnBmcG8AEWtwbwAAbXBQDR4AY3FkcWJxbABicGFwQAUzcGkBY3DABTRwZw
-BlcMAOdXBlAG9wgGUAanBgcGlwgA77cGlwZwBvcFBpD2BfDXtAALHzezADLA9wAWwAb3AgaQFvcE
-ewAUB5sABwUAHweUACQA-AEf8DEACx84MQD-----------------------------------------
-------------------9DUG09OH19
+Mi0wMyAxMjo0Mjo1NyIscmV2aXNpb249MzRdXWx6NAA4AwAAFzcAAPMhe1swXT17Ym1wPXB4dQBD
+IBAQBPBWBxAHwBfQF8AHEAfwVixmbGFncz0wLHBhbl94CADIeT0wLHpvb209OH0sPgDxEREEMB8g
+wA4fGw7AHg0OoD4NTkAOFncOMA4WFw8hFwwXCgAcDAkAEncFALhALgYnLnAOBicOkAUAIx4HBgBf
+oA4QDlCPABofEo8ARq8OAA6gDgYO0A6AIAE1EA4CAA4JAA_QABF-oA4ADgcO0B0BDSwxM40A8yDw
+NB8gIB5wDhgOAA4YDlAODxgoDjgOQA4NeA5QDg1YDnAODTgOkA4NGA6wDgMOwAQA-wCgHiMecA4j
+DiMOcC4ALkB1AB4fRHUAGf8EsB4DHoAeQx5QDiMuIw5QLiAuMOYAJVAZDgAOGXEAQBkpDjlxABB5
+cQAQWXEAEDlxAB8Z5gBBD3UADg-mAD3wAhoOAA4aDlAOCSoOOg5ADgl6DAC-Wg5wDgk6DpAOCRrl
+AEEPdAAND_QAPVAbDgAOG1UBQBsrDjtVARB7VQEQW1UBEDtVAR8b5QBBD3UADg-mAD3wAx8cDgAO
+HQ5QDgwtDj0OQA4MfQwAv10OcA4MPQ6QDgwd5gBBD3UADg-mAD4THXEALw8S5wBZDnYAD_gAQv8l
+EAQPGwtuC24LPhsOCx4bThueC_4L9AEfFDQddA30CQ3kDWQdlA3kDXQN5B10DeQN9AgtFGIAHfEF
+9A4PFOQOVB70Gx7UDvQXHvQIDuQIAB8CrAB89xwgIATwwSbwDAYnBvAGFhAGRwbwBAYXBgAGVwbw
+AwYnBmcG8AEWtwbwAAbXBQDR4AY3FkcWJxbABicGFwQAUzcGkBY3DABTRwZwBlcMAOdXBlAG9wgG
+UAanBgcGlwgA77cGlwZwBvcFBpD2BfDXsgcMD7MAMsD3ABbABvcCBpAW9wR7ABQHmwAHBQAfB5QA
+JACkCR-wMQB_-AQwHxvwAA7wAA6gFndQFhcAFwAXBwCGd1AWd4AGJ7ADAH8QB7AG4AaAnAAeDzEA
+-0QfBMMBIz-gB1CbAB4PMQD-----------------------------------------------------
+--_xUG09OH19
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
-Mi0wMSAxMjozNTo1MiIscmV2aXNpb249Ml1dbHo0AEwAAABQAAAA8Rx7e2JtcD1weHUATIAgIAD-
-AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKAIB6b29tPTF9
-fQ==
+Mi0wMyAxMjowMjoxMiIscmV2aXNpb249M11dbHo0AE8AAABTAAAA8Rx7e2JtcD1weHUATIAgIAD-
+AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKALB6b29tPTAu
+MjV9fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNS0w
 Ny0zMSAwODozMDoyOCIscmV2aXNpb249MF1dbHo0AKAAAAALCgAA-zBweHUAAygAAAQABA9AEAIO
@@ -37399,9 +37747,11 @@ AAGgASACoA4ADxAADfDKAQIDQA8PkAQFBgdADJAICQoLQAyQDwwPDQ8ODEAM8P8BAOv-J6oBEAYP
 MBABIAEgAfAAAhACDhABIA8hIAEwD0Dwww8oD--wxg-4Cg--D4AP9w8NAfAJARAGDjAA------_9
 H-8BAKzPyA9AAA8QQP--sPD-AQD-6lD-----KQ==
 :: src/.info.pod
---[[pod,created="2026-12-01 12:43:08",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-12-01 12:43:08",modified="2026-12-04 02:32:04"]]
 :: src/days/.info.pod
---[[pod,created="2026-12-01 13:53:38",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-12-01 13:53:38",modified="2026-12-04 02:32:04"]]
 :: src/days/day_01/.info.pod
---[[pod,created="2026-12-01 13:57:11",modified="2026-12-02 14:47:14"]]
+--[[pod,created="2026-12-01 13:57:11",modified="2026-12-04 02:32:04"]]
+:: src/days/day_02/.info.pod
+--[[pod,created="2026-12-03 11:45:12",modified="2026-12-04 02:32:04"]]
 :: [eoc]
