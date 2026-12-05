@@ -1,12 +1,12 @@
 from days.day_04 import solve
 
-# def test_part_1_1():
-#     result = solve("rgbrgbrgbr")
-#     assert result.part_1 == 3
-#
-# def test_part_1_2():
-#     result = solve("?rv")
-#     assert result.part_1 == 2
+def test_part_1_1():
+    result = solve("rgbrgbrgbr")
+    assert result.part_1 == 3
+
+def test_part_1_2():
+    result = solve("?rv")
+    assert result.part_1 == 2
 #
 # def test_part_1_3():
 #     result = solve("o??v???y")

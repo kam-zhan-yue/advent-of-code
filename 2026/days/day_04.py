@@ -1,13 +1,28 @@
 from utils.solution import Solution
 
+def get_instructions(line: str) -> int:
+    for i in range(1, len(line) + 1):
+        can_return = True
+        for j in range(i):
+            c = line[j]
+            s = set({c}) if c != '?' else set()
+            for x in range(j, len(line), i):
+                if line[x] != '?':
+                    s.add(line[x])
+            if len(s) > 1:
+                can_return = False
+                break
+        if can_return:
+            return i
+        
+    return len(line)
+
 def part_one(input_data: str) -> int:
-    # for i in range(len(input_data)):
-    #     for j in range(0, len(input_data), i):
-    #         print(input_data[j:j+i])
-    return 1
+    lines = input_data.splitlines()
+    return sum([get_instructions(line) for line in lines])
 
 def part_two(input_data: str) -> int:
-    return 2
+    return get_instructions(input_data.replace("\n", ""))
 
 def solve(input_data: str) -> Solution:
     return Solution(
