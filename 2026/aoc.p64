@@ -6,17 +6,16 @@ version 2
 :: sfx/
 :: src/
 :: src/days/
-:: src/days/day_01/
-:: src/days/day_02/
 :: main.lua
---[[pod_format="raw",created="2026-12-01 12:36:39",modified="2026-12-04 01:56:38",revision=42]]
+--[[pod_format="raw",created="2026-12-01 12:36:39",modified="2026-12-05 15:35:18",revision=44]]
 include "src/draw.lua"
 include "src/select.lua"
 include "src/input.lua"
 include "src/utils.lua"
 include "src/day.lua"
-include "src/days/day_01/day_01.lua"
-include "src/days/day_02/day_02.lua"
+include "src/days/day_01.lua"
+include "src/days/day_02.lua"
+include "src/days/day_03.lua"
 
 function _init()
 	WIDTH = 480
@@ -72,7 +71,7 @@ function _update()
 	gui:update_all()
 end
 :: src/day.lua
---[[pod_format="raw",created="2026-12-01 13:52:08",modified="2026-12-04 01:57:57",revision=35]]
+--[[pod_format="raw",created="2026-12-01 13:52:08",modified="2026-12-05 15:32:27",revision=36]]
 Days = {}
 
 function debug_day()
@@ -93,6 +92,7 @@ function init_day_screen()
 	elseif day == 2 then
 		init_day_two()
 	elseif day == 3 then
+		init_day_three()
 	elseif day == 4 then
 	elseif day == 5 then
 	elseif day == 6 then
@@ -127,6 +127,7 @@ function draw_day_screen()
 	elseif day == 2 then
 		draw_day_two()
 	elseif day == 3 then
+		draw_day_three()
 	elseif day == 4 then
 	elseif day == 5 then
 	elseif day == 6 then
@@ -146,6 +147,7 @@ function update_day_screen()
 	elseif day == 2 then
 		update_day_two()
 	elseif day == 3 then
+		update_day_three()
 	elseif day == 4 then
 	elseif day == 5 then
 	elseif day == 6 then
@@ -163,11 +165,13 @@ function get_day_test_input()
 		return get_day_one_test_input()
 	elseif day == 2 then
 		return get_day_two_test_input()
+	elseif day == 3 then
+		return get_day_three_test_input()
 	end
 	return "no test input found for day "..day
 end
 
-:: src/days/day_01/day_01.lua
+:: src/days/day_01.lua
 --[[pod_format="raw",created="2026-12-01 13:57:34",modified="2026-12-03 11:56:54",revision=127]]
 local day_state = "read_input"
 local data = {}
@@ -326,7 +330,7 @@ function get_day_one_test_input()
 43
 76]]
 end
-:: src/days/day_02/day_02.lua
+:: src/days/day_02.lua
 --[[pod_format="raw",created="2026-12-03 11:45:49",modified="2026-12-04 02:32:04",revision=234]]
 local player_sprite = 2
 local flower_sprite = 1
@@ -602,6 +606,35 @@ end
 function get_day_two_test_input()
  return "roygbv"
 end
+:: src/days/day_03.lua
+--[[pod_format="raw",created="2026-12-05 15:33:34",modified="2026-12-05 15:42:18",revision=20]]
+function init_day_three()
+	local grid = {}
+	for l in all(split(input, "\n")) do
+		add(grid, l)
+	end
+	local width = #grid
+	local height = #grid[0]
+	cls(7)
+	CONSOLE = "Width: "..width.." Height: "..height
+end
+
+function draw_day_three()
+end
+
+function update_day_three()
+end
+
+function get_day_three_test_input()
+	return [[
+#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#]]
+end
 :: src/draw.lua
 --[[pod_format="raw",created="2026-12-01 12:45:29",modified="2026-12-01 13:44:18",revision=49]]
 function draw_box(x, y, i)
@@ -758,7 +791,7 @@ function quicksort(arr, comp)
 end
 
 :: .info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:05",runtime=27,workspaces={{location="main.lua#15",workspace_index=1},{location="src/select.lua",workspace_index=1},{location="src/input.lua#44",workspace_index=1},{location="src/day.lua#64",workspace_index=1},{location="src/days/day_02/day_02.lua#231",workspace_index=1},{location="src/days/day_01/day_01.lua#157",workspace_index=1},{location="src/draw.lua",workspace_index=1},{location="src/utils.lua#31",workspace_index=1},{location="gfx/0.gfx#13",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-05 15:42:18",runtime=27,workspaces={{location="main.lua#8",workspace_index=1},{location="src/select.lua",workspace_index=1},{location="src/input.lua#44",workspace_index=1},{location="src/day.lua#95",workspace_index=1},{location="src/days/day_03.lua#5",workspace_index=1},{location="src/days/day_01.lua",workspace_index=1},{location="gfx/0.gfx#13",workspace_index=2},{location="map/0.map",workspace_index=3},{location="sfx/0.sfx",workspace_index=4}}]]
 :: game.html
 b64$77u-PGh0bWw_PGhlYWQ_Cjx0aXRsZT5QaWNvdHJvbiBDYXJ0cmlkZ2U8L3RpdGxlPgo8bWV0
 YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCB1c2VyLXNjYWxh
@@ -37712,7 +37745,7 @@ bXBzIG92ZXIgdGhlIGxhenkgZG9nCgk8L2Rpdj4KCTx0ZXh0YXJlYSBzdHlsZT0iZGlzcGxheTp0
 YWJsZTsgd2lkdGg6NDAwcHg7IGhlaWdodDoyMDBweDsgYm90dG9tOjBweDsgbWFyZ2luOmF1dG87
 IG1hcmdpbi10b3A6MTAwcHgiPjwvdGV4dGFyZWE_CjwvZGl2PgotLT4KCjwvYm9keT48L2h0bWw_
 :: gfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-05 15:42:18"]]
 :: gfx/0.gfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 Mi0wMyAxMjo0Mjo1NyIscmV2aXNpb249MzRdXWx6NAA4AwAAFzcAAPMhe1swXT17Ym1wPXB4dQBD
@@ -37732,14 +37765,14 @@ JACkCR-wMQB_-AQwHxvwAA7wAA6gFndQFhcAFwAXBwCGd1AWd4AGJ7ADAH8QB7AG4AaAnAAeDzEA
 -0QfBMMBIz-gB1CbAB4PMQD-----------------------------------------------------
 --_xUG09OH19
 :: map/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-05 15:42:18"]]
 :: map/0.map
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTAxLTE3IDEwOjM1OjQ4Iixtb2RpZmllZD0iMjAyNi0x
 Mi0wMyAxMjowMjoxMiIscmV2aXNpb249M11dbHo0AE8AAABTAAAA8Rx7e2JtcD1weHUATIAgIAD-
 AAD---8DLGhpZGRlbj1mYWxzZSxwYW5feD0wCADSeT0wLHRpbGVfaD0xNgoAEHcKALB6b29tPTAu
 MjV9fQ==
 :: sfx/.info.pod
---[[pod,created="2026-05-26 21:14:32",modified="2026-12-04 02:32:04"]]
+--[[pod,created="2026-05-26 21:14:32",modified="2026-12-05 15:42:18"]]
 :: sfx/0.sfx
 b64$LS1bW3BvZCxjcmVhdGVkPSIyMDI1LTA3LTMxIDA4OjMwOjI4Iixtb2RpZmllZD0iMjAyNS0w
 Ny0zMSAwODozMDoyOCIscmV2aXNpb249MF1dbHo0AKAAAAALCgAA-zBweHUAAygAAAQABA9AEAIO
@@ -37747,11 +37780,7 @@ AAGgASACoA4ADxAADfDKAQIDQA8PkAQFBgdADJAICQoLQAyQDwwPDQ8ODEAM8P8BAOv-J6oBEAYP
 MBABIAEgAfAAAhACDhABIA8hIAEwD0Dwww8oD--wxg-4Cg--D4AP9w8NAfAJARAGDjAA------_9
 H-8BAKzPyA9AAA8QQP--sPD-AQD-6lD-----KQ==
 :: src/.info.pod
---[[pod,created="2026-12-01 12:43:08",modified="2026-12-04 02:32:04"]]
+--[[pod,created="2026-12-01 12:43:08",modified="2026-12-05 15:42:18"]]
 :: src/days/.info.pod
---[[pod,created="2026-12-01 13:53:38",modified="2026-12-04 02:32:04"]]
-:: src/days/day_01/.info.pod
---[[pod,created="2026-12-01 13:57:11",modified="2026-12-04 02:32:04"]]
-:: src/days/day_02/.info.pod
---[[pod,created="2026-12-03 11:45:12",modified="2026-12-04 02:32:04"]]
+--[[pod,created="2026-12-01 13:53:38",file_item={},modified="2026-12-05 15:42:18"]]
 :: [eoc]
