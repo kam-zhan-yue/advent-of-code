@@ -56,7 +56,7 @@ def part_two(graph) -> int:
     max_len = side * 2 + 1
     g1 = [[0 for _ in range(max_len)] for _ in range(max_len)]
 
-    print(f"Corners: {" ".join([c for c in graph.corners])}")
+    # print(f"Corners: {" ".join([c for c in graph.corners])}")
 
     for node in graph.nodes:
         d1 = graph.distances[c1][node]
@@ -82,10 +82,10 @@ def part_two(graph) -> int:
     #     (x3, y3) = points["3"]
     # rotated = [list(row) for row in zip(*matrix[::-1])]
 
-    print("1", points["1"])
-    print("2", points["2"])
-    print("3", points["3"])
-    print("2026", points["2026"])
+    # print("1", points["1"])
+    # print("2", points["2"])
+    # print("3", points["3"])
+    # print("2026", points["2026"])
 
     return 2
 

@@ -15,7 +15,6 @@ def process_input(input_data: str):
         val = int(line)
         freq_map[val] += 1
     sorted_map = sorted(freq_map.items(), key=lambda item: item[1])
-    print(len(freq_map))
     return sorted_map
 
 def solve(input_data: str) -> Solution:
