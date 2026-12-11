@@ -2,6 +2,7 @@ from utils.solution import Solution
 from utils.point import Point
 from functools import cache
 import math
+from z3 import *
 
 def create_point(line: str):
     (x, y) = line.split(",")
@@ -23,6 +24,9 @@ class Node:
             self.key = v1
             self.point = create_point(v2)
             self.operator = "position"
+            self.from_node = ""
+            self.p1 = ""
+            self.p2 = ""
         elif "is between" in line:
             (v1, v2) = line.split(" is between ")
             self.key = v1
@@ -30,6 +34,7 @@ class Node:
             self.p1 = v1
             self.p2 = v2
             self.operator = "between"
+            self.from_node = ""
         elif "is" in line:
             (v1, v2) = line.split(" is ")
             self.key = v1
@@ -37,38 +42,30 @@ class Node:
             self.point = create_point(v1)
             self.from_node = v2
             self.operator = "from"
+            self.p1 = ""
+            self.p2 = ""
         else:
             print("This should not happen", line)
 
 
 class Graph:
     nodes: dict[str, Node]
-    p1: str
-    p2: str
-    to_x: str
+    instructions: list[Node]
 
-    def __init__(self, nodes, p1, p2, to_x):
+    def __init__(self, nodes, instructions):
         self.nodes = nodes
-        self.p1 = p1
-        self.p2 = p2
-        self.to_x = to_x
+        self.instructions = instructions
 
 def create_graph(input_data: str):
     points = dict()
     nodes = dict()
+    instructions = []
     p1 = p2 = ""
-    to_x = ""
     for line in input_data.splitlines():
-        if "SHOVEL" in line:
-            (_, v2) = line.split("is between ")
-            (p1, p2) = v2.split(" and ")
-        else:
-            node = Node(line)
-            nodes[node.key] = node
-            if "from X" in line:
-                print(line)
-                to_x = node.key
-    return Graph(nodes, p1, p2, to_x)
+        node = Node(line)
+        nodes[node.key] = node
+        instructions.append(node)
+    return Graph(nodes, instructions)
 
 
 @cache
@@ -94,15 +91,58 @@ def get_point(a, graph) -> Point:
 
 
 def part_one(graph: Graph) -> int:
-    point = get_point_between(graph.p1, graph.p2, graph)
+    shovel = graph.nodes["SHOVEL"]
+    point = get_point_between(shovel.p1, shovel.p2, graph)
     return f"{point.x},{point.y}"
 
+class Coordinate:
+    key: str
+    x: Real
+    y: Real
+    
+    def __init__(self, key):
+        self.key = key
+        self.x = Real(f"{key}x")
+        self.y = Real(f"{key}y")
+
 def part_two(graph: Graph) -> int:
-    print("to_x is", graph.to_x)
-    node_to_x = get_point(graph.to_x, graph)
-    assert node_to_x.operator == "from"
-    point = node_to_x - graph.nodes[node_to_x].point
-    return f"{point.x},{point.y}"
+    s = Solver()
+    nodes = graph.instructions
+    coordinates = dict()
+    for node in nodes:
+        coordinates[node.key] = Coordinate(node.key)
+        if node.from_node and node.from_node not in coordinates:
+            coordinates[node.from_node] = Coordinate(node.from_node)
+        if node.p1 and node.p1 not in coordinates:
+            coordinates[node.p1] = Coordinate(node.p1)
+        if node.p2 and node.p2 not in coordinates:
+            coordinates[node.p2] = Coordinate(node.p2)
+
+    for node in nodes:
+        coord = coordinates[node.key]
+        if node.operator == "position":
+            s.add(coord.x == node.point.x)
+            s.add(coord.y == node.point.y)
+        elif node.operator == "between":
+            a = coordinates[node.p1]
+            b = coordinates[node.p2]
+            s.add(coord.x == (a.x + b.x) / 2)
+            s.add(coord.y == (a.y + b.y) / 2)
+        elif node.operator == "from":
+            a = coordinates[node.from_node]
+            s.add(coord.x == a.x + node.point.x)
+            s.add(coord.y == a.y + node.point.y)
+        else:
+            print("This should never happen")
+    if s.check() == sat:
+        m = s.model()
+        coord = coordinates["X"]
+        x = m.eval(coord.x).as_long()
+        y = m.eval(coord.y).as_long()
+        return f"{x},{y}"
+    else:
+        print("No solution")
+        return 0
 
 def solve(input_data: str) -> Solution:
     graph = create_graph(input_data)
