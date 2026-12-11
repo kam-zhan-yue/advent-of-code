@@ -1,4 +1,5 @@
 from utils.solution import Solution
+from enum import Enum
 
 DIRECTIONS = [
     (1, 0),
@@ -7,10 +8,24 @@ DIRECTIONS = [
     (0, -1),
 ]
 
+PRINT = {
+    '|': 2,
+    '-': 3,
+    'F': 5,
+    '7': 7,
+    'L': 11,
+    'J': 13,
+}
+
 UP = (-1, 0)
 DOWN = (1, 0)
 LEFT = (0, -1)
 RIGHT = (0, 1)
+
+class Connection(Enum):
+    CONNECTOR = 1
+    BLOCKED = 2
+    EMPTY = 3
 
 
 class Data:
@@ -27,7 +42,27 @@ class Data:
                 self.grid[i].append(lines[i][j])
 
 
-def can_connect(grid, row, col, i, j):
+def get_connection(grid, row, col, i, j):
+    rows = len(grid)
+    cols = len(grid[0])
+    r = row + i
+    c = col + j
+    # check out of bounds
+    if r < 0 or r >= rows: return Connection.BLOCKED
+    if c < 0 or c >= cols: return Connection.BLOCKED
+    if grid[r][c] == '.': return Connection.EMPTY
+    direction = (i, j)
+    if direction == UP and grid[r][c] in ['7','|','F']:
+        return Connection.CONNECTOR
+    elif direction == DOWN and grid[r][c] in ['J','|','L']:
+        return Connection.CONNECTOR
+    elif direction == LEFT and grid[r][c] in ['-','L','F']:
+        return Connection.CONNECTOR
+    elif direction == RIGHT and grid[r][c] in ['-','J','7']:
+        return Connection.CONNECTOR
+    return Connection.BLOCKED
+
+def is_empty(grid, row, col, i, j):
     rows = len(grid)
     cols = len(grid[0])
     r = row + i
@@ -35,47 +70,47 @@ def can_connect(grid, row, col, i, j):
     # check out of bounds
     if r < 0 or r >= rows: return False
     if c < 0 or c >= cols: return False
-    direction = (i, j)
-    if direction == UP and grid[r][c] in ['7','|','F','.']:
-        return True
-    elif direction == DOWN and grid[r][c] in ['J','|','L','.']:
-        return True
-    elif direction == LEFT and grid[r][c] in ['-','L','F','.']:
-        return True
-    elif direction == RIGHT and grid[r][c] in ['-','J','7','.']:
-        return True
-    return False
+    return grid[r][c] == '.'
+
 
 def get_connector(up, down, left, right):
-    s = up + down + left + right
-    if s != 2: return '.'
-    if up and down:
+    if (up == down == Connection.CONNECTOR) or (left == right == Connection.BLOCKED):
         return '|'
-    if up and left:
+    if (up == left == Connection.CONNECTOR) or (down == right == Connection.BLOCKED):
         return 'J'
-    if up and right:
+    if (up == right == Connection.CONNECTOR) or (down == left == Connection.BLOCKED):
         return 'L'
-    if left and right:
+    if (left == right == Connection.CONNECTOR) or (up == down == Connection.BLOCKED):
         return '-'
-    if left and down:
+    if (left == down == Connection.CONNECTOR) or (up == right == Connection.BLOCKED):
         return '7'
-    if right and down:
+    if (right == down == Connection.CONNECTOR) or (up == left == Connection.BLOCKED):
         return 'F'
     return '.'
 
-def try_add_grid(grid, row, col) -> bool:
+def try_add_grid(grid, row, col, debug = False) -> bool:
     c = grid[row][col]
     if c != '.': return False
-    up = can_connect(grid, row, col, -1, 0)
-    down = can_connect(grid, row, col, 1, 0)
-    left = can_connect(grid, row, col, 0, -1)
-    right = can_connect(grid, row, col, 0, 1)
-    print(up, down, left, right)
+    up = get_connection(grid, row, col, -1, 0)
+    down = get_connection(grid, row, col, 1, 0)
+    left = get_connection(grid, row, col, 0, -1)
+    right = get_connection(grid, row, col, 0, 1)
     grid[row][col] = get_connector(up, down, left, right)
+    if debug:
+        print(grid[row][col])
+        print(up, down, left, right)
     return grid[row][col] != '.'
 
 def calculate_grid(grid) -> int:
-    return 0
+    rows = len(grid)
+    cols = len(grid[0])
+    microseconds = 0
+    for row in range(rows):
+        for col in range(cols):
+            c = grid[row][col]
+            if c not in PRINT: continue
+            microseconds += PRINT[c] * (1 + row + 1000 * col)
+    return microseconds
 
 def print_grid(grid):
     for line in grid:
@@ -88,17 +123,18 @@ def part_one(data) -> int:
     cols = len(grid[0])
 
     # add to grid
-    added = False
     i = 0
-    # while not added or i > 10000:
-    #     for row in range(rows):
-    #         for col in range(cols):
-    #             if try_add_grid(grid, row, col):
-    #                 added = True
+    while True or i < 10000:
+        added = False
+        i += 1
+        for row in range(rows):
+            for col in range(cols):
+                if try_add_grid(grid, row, col):
+                    added = True
+        if not added:
+            break
 
-    try_add_grid(grid, 0, 0)
-    try_add_grid(grid, 0, 1)
-    print_grid(grid)
+    # print_grid(grid)
     return calculate_grid(grid)
 
 def part_two(data) -> int:
