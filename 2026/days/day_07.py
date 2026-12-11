@@ -134,7 +134,7 @@ def part_two(graph: Graph) -> int:
             s.add(coord.y == a.y + node.point.y)
         else:
             print("This should never happen")
-    if s.check() == sat:
+    if s.check() == sat and "X" in coordinates:
         m = s.model()
         coord = coordinates["X"]
         x = m.eval(coord.x).as_long()
