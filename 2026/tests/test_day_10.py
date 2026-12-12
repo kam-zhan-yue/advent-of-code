@@ -32,6 +32,6 @@ def test_part_1():
     result = solve(INPUT)
     assert result.part_1 == 48384
 
-def test_part_1():
+def test_part_2():
     result = solve(INPUT)
     assert result.part_2 == 11424
