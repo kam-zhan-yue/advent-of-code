@@ -1,13 +1,6 @@
 from utils.solution import Solution
 from enum import Enum
 
-DIRECTIONS = [
-    (1, 0),
-    (-1, 0),
-    (0, 1),
-    (0, -1),
-]
-
 PRINT = {
     '|': 2,
     '-': 3,
@@ -116,9 +109,8 @@ def print_grid(grid):
     for line in grid:
         print("".join([c for c in line]))
 
-def part_one(data) -> int:
+def repair_grid(grid):
     # loop over until we can't add anymore
-    grid = data.grid
     rows = len(grid)
     cols = len(grid[0])
 
@@ -133,16 +125,27 @@ def part_one(data) -> int:
                     added = True
         if not added:
             break
+    return grid
 
-    # print_grid(grid)
+
+def part_one(grid) -> int:
     return calculate_grid(grid)
 
-def part_two(data) -> int:
-    return 2
+
+def fill_grid(grid, i, j):
+    c = grid[i][j]
+    # if c == "F":
+    return grid
+
+
+def part_two(grid) -> int:
+    grid = fill_grid(grid, 0, 0)
+    return calculate_grid(grid)
 
 def solve(input_data: str) -> Solution:
     data = Data(input_data)
+    grid = repair_grid(data.grid)
     return Solution(
-        part_1=part_one(data),
-        part_2=part_two(data),
+        part_1=part_one(grid),
+        part_2=part_two(grid),
     )
