@@ -33,11 +33,10 @@ def test_part_1_2():
     result = solve(INPUT)
     assert result.part_1 == 1853455
 
-# TODO: Solve
-# def test_part_2_1():
-#     result = solve(INPUT_SHORT)
-#     assert result.part_2 == 662985
+def test_part_2_1():
+    result = solve(INPUT_SHORT)
+    assert result.part_2 == 662985
 
-# def test_part_2_2():
-#     result = solve(INPUT)
-#     assert result.part_2 == 2663193
+def test_part_2_2():
+    result = solve(INPUT)
+    assert result.part_2 == 2663193
