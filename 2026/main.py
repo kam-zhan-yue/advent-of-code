@@ -71,8 +71,9 @@ def run_day(day: int) -> bool:
 
     print(f"=========DAY {day:02}==========")
     print(f"Part 1: {result.part_1}")
-    print(f"Part 2: {result.part_2}")
-    print()
+    if result.part_2 != None:
+        print(f"Part 2: {result.part_2}")
+    print("\n")
 
 
 def main() -> None:
