@@ -1,3 +1,4 @@
+# Reference: https://github.com/MuhammadSaadSiddique/AdventofCode/blob/main/2026/11/code.py
 import re
 from utils.solution import Solution
 
@@ -42,8 +43,6 @@ def apply(val: int, instructions: list[Instruction]) -> int:
 
 
 def apply_ranges(ranges: list[tuple[int, int]], instruction: Instruction):
-    print(f"Processing: {instruction}")
-
     updated = []
     operator, condition = instruction.operator, instruction.condition
     x, y = instruction.x, instruction.y
@@ -55,39 +54,57 @@ def apply_ranges(ranges: list[tuple[int, int]], instruction: Instruction):
         return (x - hi, x - lo)
 
     for (lo, hi) in ranges:
-        if condition == "<":
-            skip = ((max(lo, y), hi))
-            execute = ((lo, min(hi, y - 1)))
-            print(f"Skip Range: {skip}")
-            print(f"Execute Range: {execute}")
-            if skip[0] <= skip[1]:
-                updated.append(skip)
-            (lo, hi) = apply(execute)
-            if lo <= hi:
-                updated.append((lo, hi))
-        elif condition == ">":
-            skip = (lo, min(hi, y))
-            execute = (max(lo, y + 1), hi)
-            print(f"Skip Range: {skip}")
-            print(f"Execute Range: {execute}")
-            if skip[0] <= skip[1]:
-                updated.append(skip)
-            (lo, hi) = apply(execute)
-            if lo <= hi:
-                updated.append((lo, hi))
-        else:
-            updated.append(apply((lo, hi)))
+        # Case 1: The operation was applied.
+        # This means that the previous acc must satisfy:
+        # 1. The condition (if any)
+        # 2. Map into [L, R] into the action
+        (l, h) = apply((lo, hi))
 
-    print(f"Remaining: {" | ".join([f"({lo},{hi})" for (lo, hi) in updated])}")
+        # Then, we restrict it by the condition
+        if condition == "<":
+            (l, h) = (l, min(h, y - 1))
+        elif condition == ">":
+            (l, h) = (max(l, y + 1), h)
+
+        if l <= h:
+            updated.append((l, h))
+
+        # Case 2: The operation was not applied
+        # This can only happen if there is a condition
+        if condition != "":
+            (l, h) = (lo, hi)
+            if condition == "<":
+                # condition not met, so prev >= y
+                (l, h) = (max(lo, y), hi)
+            else:
+                # condition was met, so prev <= y
+                (l, h) = (lo, min(hi, y))
+            if l <= h:
+                updated.append((l, h))
     return updated
 
 
 def merge_ranges(ranges: list[tuple[int, int]]):
-    return ranges
+    ranges.sort()
+    merged = []
+
+    for (curr_lo, curr_hi) in ranges:
+        if not merged:
+            merged.append((curr_lo, curr_hi))
+        else:
+            prev_lo, prev_hi = merged[-1]
+            if curr_lo <= prev_hi + 1:
+                merged[-1] = (prev_lo, max(prev_hi, curr_hi))
+            else:
+                merged.append((curr_lo, curr_hi))
+    return merged
 
 
 def count_ranges(ranges: list[tuple[int, int]]):
-    return len(ranges)
+    res = 0
+    for (lo, hi) in ranges:
+        res += hi - lo + 1
+    return res
 
 
 def part_one(instructions: list[Instruction]) -> int:
@@ -100,9 +117,6 @@ def part_two(instructions: list[Instruction]) -> int:
     for i in instructions:
         ranges = apply_ranges(ranges, i)
         ranges = merge_ranges(ranges)
-    print("===Ranges===")
-    for i in ranges:
-        print(i)
     return count_ranges(ranges)
 
 def solve(input_data: str) -> Solution:
