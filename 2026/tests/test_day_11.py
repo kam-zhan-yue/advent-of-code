@@ -18,3 +18,7 @@ acc = acc + -359
 def test_part_1():
     result = solve(INPUT)
     assert result.part_1 == 3545
+
+def test_part_2():
+    result = solve(INPUT)
+    assert result.part_2 == 40
